@@ -101,13 +101,13 @@ El código histórico de Mercado Pago, si se conserva para pedidos antiguos, no 
 
 ## Descargas
 
-`/descargas` ofrece Zeuz Agent para Windows y Mac con Apple Silicon. `data/downloads.json` fija versión, plataforma, tamaño y SHA-256 de los archivos de GitHub Releases. Las rutas estables son:
+`/descargas` ofrece Zeuz Agent para Windows y Mac con Apple Silicon. `data/downloads.json` fija versión, plataforma, tamaño y SHA-256 de los archivos del repositorio oficial de Agent. Las rutas estables son:
 
 - `/descargas/agent-windows`
 - `/descargas/agent-macos`
 - Las mismas rutas con `/sha256` entregan el archivo de verificación.
 
-Ambos binarios de v0.4.1 fueron verificados el 8 de noviembre de 2026: HTTP 200 y `Content-Disposition: attachment`. Sus tamaños y SHA-256 proceden de la API pública de GitHub Releases. Para actualizar, cambiar juntos URL, versión, tamaño y checksum. Los binarios no se incluyen en el repositorio de la tienda.
+Usa enlaces a una versión de GitHub Releases o a un commit completo con los ZIP en `downloads/` del repositorio de Agent. Actualiza URL, versión, tamaño y SHA-256 al mismo tiempo. La opción `portable` de Windows muestra los pasos para extraer el ZIP y ejecutar el lanzador. Elimínala al ofrecer el ejecutable único. Para los archivos estáticos, indica `asset_commit` y los nombres en orden en `asset_files`. La compilación ejecuta `python3 scripts/prepare_downloads.py` y verifica tamaño, SHA-256 e integridad del ZIP antes de servirlo desde `public/archivos/`. Para usar GitHub Releases directamente, omite esos dos campos.
 
 ## Pruebas y vista de diseño
 

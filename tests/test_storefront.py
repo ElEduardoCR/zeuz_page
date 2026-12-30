@@ -104,8 +104,27 @@ class StorefrontTests(unittest.TestCase):
             response = self.client.get("/descargas/" + item["id"])
             self.assertEqual(response.status_code, 302)
             self.assertEqual(response.headers["Location"], item["download_url"])
-            self.assertTrue(response.headers["Location"].startswith(
-                "https://github.com/ElEduardoCR/zeuzagent/releases/download/"))
+            if item.get("asset_commit"):
+                self.assertRegex(item["asset_commit"], r"^[a-f0-9]{40}$")
+                self.assertEqual(response.headers["Location"], "/archivos/" + item["filename"])
+                self.assertTrue(item["asset_files"])
+            else:
+                self.assertEqual(response.headers["Location"],
+                    "https://github.com/ElEduardoCR/zeuzagent/releases/download/v"
+                    + item["version"] + "/" + item["filename"])
+            self.assertEqual(response.headers["Cache-Control"], "no-store")
+
+    def test_windows_instructions_match_the_package(self):
+        page = self.client.get("/descargas").text
+        windows = next(d for d in storefront.DOWNLOADS if d["id"] == "agent-windows")
+        self.assertIn(windows["filename"], page)
+        self.assertIn("Versión " + windows["version"], page)
+        self.assertIn(windows["size_label"], page)
+        self.assertEqual(windows["filename"].endswith(".zip"), bool(windows.get("portable")))
+        self.assertEqual("Abrir-ZeuzAgent.cmd" in page, bool(windows.get("portable")))
+        if windows.get("portable"):
+            self.assertIn("Extraer todo", page)
+            self.assertIn("Versión anterior", page)
 
     def test_download_checksums_are_real_file_attachments(self):
         for item in storefront.DOWNLOADS:

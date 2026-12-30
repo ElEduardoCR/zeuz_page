@@ -23,3 +23,6 @@ Thumbs.db
 
 # Variables para importar a Vercel (contiene secretos)
 vercel-env.local
+
+# Archivos estáticos verificados durante la compilación
+/public/archivos/
