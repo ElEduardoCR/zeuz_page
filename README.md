@@ -107,7 +107,7 @@ El código histórico de Mercado Pago, si se conserva para pedidos antiguos, no 
 - `/descargas/agent-macos`
 - Las mismas rutas con `/sha256` entregan el archivo de verificación.
 
-Usa enlaces a una versión de GitHub Releases o a un commit completo con los ZIP en `downloads/` del repositorio de Agent. Actualiza URL, versión, tamaño y SHA-256 al mismo tiempo. La opción `portable` de Windows muestra los pasos para extraer el ZIP y ejecutar el lanzador. Elimínala al ofrecer el ejecutable único. Para los archivos estáticos, indica `asset_commit` y los nombres en orden en `asset_files`. La compilación ejecuta `python3 scripts/prepare_downloads.py` y verifica tamaño, SHA-256 e integridad del ZIP antes de servirlo desde `public/archivos/`. Para usar GitHub Releases directamente, omite esos dos campos.
+Usa enlaces a una versión de GitHub Releases o a un commit completo con los ZIP en `downloads/` del repositorio de Agent. Actualiza URL, versión, tamaño y SHA-256 al mismo tiempo. La opción `portable` de Windows muestra los pasos para extraer el ZIP y ejecutar el lanzador. Elimínala al ofrecer el ejecutable único. Para los archivos estáticos, indica `asset_commit` y los nombres en orden en `asset_files`. La compilación ejecuta `python3 scripts/prepare_downloads.py` y verifica tamaño, SHA-256 e integridad del ZIP antes de servirlo desde `data/archivos/`. Para usar GitHub Releases directamente, omite esos dos campos.
 
 ## Pruebas y vista de diseño
 

@@ -25,4 +25,4 @@ Thumbs.db
 vercel-env.local
 
 # Archivos estáticos verificados durante la compilación
-/public/archivos/
+/data/archivos/

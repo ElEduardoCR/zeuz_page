@@ -1,5 +1,7 @@
 """Pruebas locales: sin credenciales, servicios externos ni pedidos reales."""
 import os
+import tempfile
+from pathlib import Path
 import unittest
 from html.parser import HTMLParser
 from unittest.mock import patch
@@ -113,6 +115,28 @@ class StorefrontTests(unittest.TestCase):
                     "https://github.com/ElEduardoCR/zeuzagent/releases/download/v"
                     + item["version"] + "/" + item["filename"])
             self.assertEqual(response.headers["Cache-Control"], "no-store")
+
+    def test_download_archive_serves_only_listed_files_and_supports_resume(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(storefront, "BASE_DIR", Path(temp)):
+            directory = Path(temp) / "data" / "archivos"
+            directory.mkdir(parents=True)
+            (directory / "hidden.zip").write_bytes(b"private")
+            self.assertEqual(self.client.get("/archivos/hidden.zip").status_code, 404)
+            for item in storefront.DOWNLOADS:
+                if not item.get("asset_commit"):
+                    continue
+                url = item["download_url"]
+                path = directory / item["filename"]
+                path.write_bytes(b"short")
+                self.assertEqual(self.client.get(url).status_code, 404)
+                with path.open("wb") as f:
+                    f.write(b"PK")
+                    f.truncate(item["size_bytes"])
+                with self.client.get(url, headers={"Range": "bytes=0-1"}) as response:
+                    self.assertEqual(response.status_code, 206)
+                    self.assertEqual(response.data, b"PK")
+                    self.assertIn(item["filename"], response.headers["Content-Disposition"])
+                    self.assertEqual(response.mimetype, "application/zip")
 
     def test_windows_instructions_match_the_package(self):
         page = self.client.get("/descargas").text

@@ -43,6 +43,7 @@ from flask import (
     make_response,
     redirect,
     render_template,
+    send_file,
     request,
     session,
     url_for,
@@ -80,7 +81,7 @@ app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax",
                   MAX_CONTENT_LENGTH=64 * 1024)
 
 # Descargas de Zeuz Agent (el puente local que corre en la PC del taller). Los
-# binarios se publican en GitHub Releases. El manifiesto fija una versión para
+# paquetes provienen del repositorio oficial. El manifiesto fija una versión para
 # que el archivo, tamaño y checksum visibles siempre correspondan entre sí.
 AGENT_REPO_URL = "https://github.com/ElEduardoCR/zeuzagent"
 AGENT_RELEASES_URL = f"{AGENT_REPO_URL}/releases"
@@ -256,6 +257,22 @@ def download_file(download_id: str):
         abort(404)
     response = redirect(item["download_url"], code=302)
     response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.route("/archivos/<filename>")
+def agent_archive(filename: str):
+    item = next((entry for entry in DOWNLOADS
+                 if entry.get("asset_commit") and entry["filename"] == filename), None)
+    if item is None:
+        abort(404)
+    path = BASE_DIR / "data" / "archivos" / item["filename"]
+    if not path.is_file() or path.stat().st_size != item["size_bytes"]:
+        abort(404)
+    response = send_file(path, mimetype="application/zip", as_attachment=True,
+                         download_name=item["filename"], conditional=True,
+                         etag=item["sha256"], max_age=3600)
+    response.headers["X-Content-Type-Options"] = "nosniff"
     return response
 
 

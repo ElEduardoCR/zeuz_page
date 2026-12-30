@@ -1,13 +1,3 @@
 {
-  "buildCommand": "python3 scripts/prepare_downloads.py",
-  "headers": [
-    {
-      "source": "/archivos/:name.zip",
-      "headers": [
-        { "key": "Content-Disposition", "value": "attachment" },
-        { "key": "Content-Type", "value": "application/zip" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" }
-      ]
-    }
-  ]
+  "buildCommand": "python3 scripts/prepare_downloads.py"
 }
