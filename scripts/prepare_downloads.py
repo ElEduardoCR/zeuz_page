@@ -1,6 +1,7 @@
 """Prepare the static Agent downloads, verifying each ZIP before publishing it."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -56,6 +57,13 @@ def prepare(item, download=fetch):
             if archive.testzip() is not None:
                 raise ValueError(f"ZIP dañado para {name}")
         partial.replace(destination)
+        # Flask's public file list can be captured before the build command.
+        # Emit generated archives directly into the Build Output API as well.
+        if os.environ.get("VERCEL") == "1":
+            static = ROOT / ".vercel" / "output" / "static" / "archivos"
+            static.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(destination, static / name)
+            print(f"CDN {static / name}", flush=True)
         print(f"Verificado {name} {destination.stat().st_size} {digest}", flush=True)
 
 
